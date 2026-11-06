@@ -193,7 +193,19 @@ IDs: users and sellers use their Firebase Auth UID; products and orders use Fire
   | Delete with confirmation → removed from My Products and from the buyer's shop; past order still shown | ✅ |
   | All Products tab, Cart, Buyer/Seller Profile, Logout back to role selection | ✅ |
 
-- **Not exercised in that run:** Gallery picker (Camera was used), the "Start a new cart?" dialog, Reject, Clear Cart / remove icon, the price-changed check at checkout, two devices open at the same time, and a deliberate rules violation. The code for these is in place; test them using section I.
+- **Second emulator run (same day), all passed:**
+
+  | Step | Result |
+  |---|---|
+  | Add Product using **Gallery** (Android photo picker) → uploaded to S3, saved | ✅ |
+  | Second seller ("Test Green Grocer") adds a product; buyer sees both shops | ✅ |
+  | Cart has shop A item, add shop B item → **"Start a new cart?"** dialog; **Cancel** keeps cart A | ✅ |
+  | Same dialog → **Start new cart** → cart holds only shop B's item | ✅ |
+  | **Clear Cart** → "Clear cart?" confirmation → cart empty | ✅ |
+  | New order (2 × 20.00 = 40.00) → seller 2 **Reject** → status "Rejected", buttons hidden | ✅ |
+  | Each seller sees only their own orders | ✅ |
+
+- **Still not exercised:** the cart's remove (trash) icon, the price-changed check at checkout, changing a product's image, two devices open at the same time, and a deliberate rules violation. The code for these is in place; see section I.
 - **Unit tests:** 8/8 pass. `ModelsTest` round-trips Product, Cart, Order and Seller through Firebase's own `CustomClassMapper` (the code behind `setValue` / `getValue`), confirms computed fields are not stored and whole-number prices load correctly, and checks subtotal/total math.
 - **Problems found and fixed during the build:**
   - The sandbox couldn't download new libraries. Fixed by using RecyclerView from Material (already a dependency) and Android's built-in `android.media.ExifInterface` (API 24+), so **no Gradle dependency changes were needed**.
@@ -214,11 +226,11 @@ IDs: users and sellers use their Firebase Auth UID; products and orders use Fire
 | 1 | Core data models (Seller, Buyer, Product, Order, …) correctly structured and synchronized between Firebase and S3 | **COMPLETED AND VERIFIED** (unit tests + emulator run) |
 | 2a | Buyer: Shops view in a RecyclerView grid with photos and names | **COMPLETED AND VERIFIED** (shop photo shows a placeholder until the seller uploads a profile photo) |
 | 2b | Buyer: Products fragment, dynamic grid with photos and names; add to cart; increase/decrease | **COMPLETED AND VERIFIED** |
-| 2c | Buyer: Cart — review items, total price, clear cart, place order | **COMPLETED AND VERIFIED** for review/total/place order; Clear Cart IMPLEMENTED BUT NOT VERIFIED |
+| 2c | Buyer: Cart — review items, total price, clear cart, place order | **COMPLETED AND VERIFIED** (review, total, Clear Cart, place order, one-shop-per-cart dialog) |
 | 2d | Products fetched and displayed correctly from the database | **COMPLETED AND VERIFIED** |
 | 3a | Seller: Products fragment, own items in a grid with photos and names | **COMPLETED AND VERIFIED** |
 | 3b | Seller: edit items instantly (quantity, price, name, image) | **COMPLETED AND VERIFIED** for price/quantity; image change IMPLEMENTED BUT NOT VERIFIED |
-| 3c | Seller: Add fragment with image from camera/gallery uploaded to S3 | **COMPLETED AND VERIFIED** with Camera; Gallery IMPLEMENTED BUT NOT VERIFIED |
+| 3c | Seller: Add fragment with image from camera/gallery uploaded to S3 | **COMPLETED AND VERIFIED** (Camera and Gallery) |
 | 3d | Data added by the seller immediately available to the buyer | **COMPLETED AND VERIFIED** (new/edited/deleted product seen by the buyer) |
 | 4 | Every uploaded photo < 0.5 MB | **COMPLETED AND VERIFIED** (compressed before upload; upload refuses ≥ 500,000 bytes) |
 | — | Two separate apps (PDF wording) | Intentionally **one app with two roles**, as you required |
