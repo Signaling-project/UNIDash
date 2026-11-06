@@ -1,0 +1,53 @@
+{
+  "rules": {
+    "users": {
+      ".indexOn": ["role"],
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "role": {
+          ".validate": "newData.isString() && (newData.val() === 'buyer' || newData.val() === 'seller') && (!data.exists() || data.val() === newData.val())"
+        }
+      }
+    },
+
+    "shops": {
+      ".read": "auth != null",
+      "$sellerId": {
+        ".write": "auth != null && auth.uid === $sellerId && root.child('users').child(auth.uid).child('role').val() === 'seller'"
+      }
+    },
+
+    "products": {
+      ".read": "auth != null",
+      ".indexOn": ["sellerId"],
+      "$productId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'seller' && (!data.exists() || data.child('sellerId').val() === auth.uid) && (!newData.exists() || newData.child('sellerId').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['productId', 'sellerId', 'productName', 'price', 'quantity']) && newData.child('productId').val() === $productId",
+        "productName": { ".validate": "newData.isString() && newData.val().length > 0" },
+        "price": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "quantity": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+      }
+    },
+
+    "carts": {
+      "$buyerId": {
+        ".read": "auth != null && auth.uid === $buyerId",
+        ".write": "auth != null && auth.uid === $buyerId && root.child('users').child(auth.uid).child('role').val() === 'buyer'"
+      }
+    },
+
+    "orders": {
+      ".indexOn": ["sellerId", "buyerId"],
+      ".read": "auth != null && ((query.orderByChild === 'sellerId' && query.equalTo === auth.uid) || (query.orderByChild === 'buyerId' && query.equalTo === auth.uid))",
+      "$orderId": {
+        ".read": "auth != null && (data.child('buyerId').val() === auth.uid || data.child('sellerId').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('buyerId').val() === auth.uid && root.child('users').child(auth.uid).child('role').val() === 'buyer') || (data.exists() && newData.exists() && data.child('sellerId').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['orderId', 'buyerId', 'sellerId', 'items', 'totalPrice', 'orderDate', 'orderStatus']) && newData.child('orderId').val() === $orderId && newData.child('totalPrice').val() > 0",
+        "buyerId": { ".validate": "!data.exists() || data.val() === newData.val()" },
+        "sellerId": { ".validate": "!data.exists() || data.val() === newData.val()" },
+        "orderStatus": { ".validate": "newData.isString()" }
+      }
+    }
+  }
+}

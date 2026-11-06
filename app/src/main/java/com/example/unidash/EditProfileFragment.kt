@@ -1,6 +1,5 @@
 package com.example.unidash
 
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
@@ -16,7 +15,6 @@ import com.example.unidash.databinding.FragmentEditProfileBinding
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
 import kotlinx.coroutines.launch
-import java.io.ByteArrayOutputStream
 
 class EditProfileFragment : Fragment() {
 
@@ -140,16 +138,10 @@ class EditProfileFragment : Fragment() {
 
     private fun loadSelectedPhoto(uri: Uri) {
         try {
-            val bitmap = requireContext().contentResolver
-                .openInputStream(uri)
-                .use { input ->
-                    requireNotNull(input) {
-                        "Could not open the selected image."
-                    }
-                    BitmapFactory.decodeStream(input)
-                } ?: throw IllegalArgumentException("Invalid image.")
+            val bitmap = ImageUtils.decodeSampled(requireContext(), uri)
+                ?: throw IllegalArgumentException("Invalid image.")
 
-            val compressedBytes = compressPhoto(bitmap)
+            val compressedBytes = ImageUtils.compressToLimit(bitmap)
 
             if (compressedBytes == null) {
                 showToast(
@@ -171,50 +163,6 @@ class EditProfileFragment : Fragment() {
         } catch (error: Exception) {
             showToast("Could not select photo: ${error.message}")
         }
-    }
-
-    /**
-     * Produces JPEG bytes strictly below 500,000 bytes.
-     */
-    private fun compressPhoto(original: Bitmap): ByteArray? {
-        var bitmap = original
-        var attempts = 0
-
-        while (attempts < 12) {
-            for (quality in listOf(90, 80, 70, 60, 50, 40, 30)) {
-                val output = ByteArrayOutputStream()
-
-                bitmap.compress(
-                    Bitmap.CompressFormat.JPEG,
-                    quality,
-                    output
-                )
-
-                val bytes = output.toByteArray()
-
-                if (bytes.isNotEmpty() && bytes.size < 500_000) {
-                    return bytes
-                }
-            }
-
-            if (bitmap.width <= 160 || bitmap.height <= 160) {
-                break
-            }
-
-            val newWidth = (bitmap.width * 0.75).toInt().coerceAtLeast(1)
-            val newHeight = (bitmap.height * 0.75).toInt().coerceAtLeast(1)
-
-            bitmap = Bitmap.createScaledBitmap(
-                bitmap,
-                newWidth,
-                newHeight,
-                true
-            )
-
-            attempts++
-        }
-
-        return null
     }
 
     private fun saveProfile(userId: String, currentAuthEmail: String) {
@@ -317,6 +265,8 @@ class EditProfileFragment : Fragment() {
             .child(userId)
             .updateChildren(updates)
             .addOnSuccessListener {
+                // Sellers: refresh the public shop card buyers see (no-op for buyers).
+                StoreRepository.syncShop(userId)
                 onSuccess()
             }
             .addOnFailureListener { error ->

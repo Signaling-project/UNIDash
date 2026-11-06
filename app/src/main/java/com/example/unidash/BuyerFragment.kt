@@ -1,13 +1,11 @@
 package com.example.unidash
 
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -23,13 +21,6 @@ class BuyerFragment : Fragment() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var database: FirebaseDatabase
-
-    private val imagePicker =
-        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-            if (uri != null && _binding != null) {
-                binding.profileImage.setImageURI(uri)
-            }
-        }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -77,7 +68,7 @@ class BuyerFragment : Fragment() {
                     ).show()
 
                     findNavController().navigate(
-                        R.id.roleSelectionFragment
+                        R.id.action_global_roleSelection
                     )
                     return@addOnSuccessListener
                 }
@@ -145,9 +136,11 @@ class BuyerFragment : Fragment() {
             }
         }
 
-        // Keep the existing image picker behavior.
+        // Tapping the photo opens Edit Profile, where a new photo is uploaded to S3.
         binding.profileImage.setOnClickListener {
-            imagePicker.launch("image/*")
+            findNavController().navigate(
+                R.id.action_buyerFragment_to_editProfileFragment
+            )
         }
 
         binding.editProfileButton.setOnClickListener {
@@ -159,7 +152,7 @@ class BuyerFragment : Fragment() {
         binding.logoutButton.setOnClickListener {
             auth.signOut()
             findNavController().navigate(
-                R.id.roleSelectionFragment
+                R.id.action_global_roleSelection
             )
         }
     }

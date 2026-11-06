@@ -4,6 +4,26 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/roleSelectionFragment">
 
+    <!-- Global actions. Each clears the back stack so Back never returns to
+         a screen that belongs to a signed-out user or the other role. -->
+    <action
+        android:id="@+id/action_global_roleSelection"
+        app:destination="@id/roleSelectionFragment"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+
+    <action
+        android:id="@+id/action_global_buyerHome"
+        app:destination="@id/shopsFragment"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+
+    <action
+        android:id="@+id/action_global_sellerHome"
+        app:destination="@id/sellerProductsFragment"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+
     <fragment
         android:id="@+id/roleSelectionFragment"
         android:name="com.example.unidash.RoleSelectionFragment"
@@ -17,14 +37,18 @@
                 app:argType="string" />
         </action>
 
-        <!-- Added for automatic session restoration -->
+        <!-- Automatic session restoration: open the role's home screen. -->
         <action
             android:id="@+id/action_roleSelectionFragment_to_buyerFragment"
-            app:destination="@id/buyerFragment" />
+            app:destination="@id/shopsFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
 
         <action
             android:id="@+id/action_roleSelectionFragment_to_sellerFragment"
-            app:destination="@id/sellerFragment" />
+            app:destination="@id/sellerProductsFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
 
     </fragment>
 
@@ -41,13 +65,18 @@
                 app:argType="string" />
         </action>
 
+        <!-- After login: open the role's home screen. -->
         <action
             android:id="@+id/action_loginFragment_to_buyerFragment"
-            app:destination="@id/buyerFragment" />
+            app:destination="@id/shopsFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
 
         <action
             android:id="@+id/action_loginFragment_to_sellerFragment"
-            app:destination="@id/sellerFragment" />
+            app:destination="@id/sellerProductsFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <fragment
@@ -79,6 +108,42 @@
         android:name="com.example.unidash.EditProfileFragment"
         android:label="Edit Profile" />
 
+    <!-- ===== Buyer screens ===== -->
+
+    <fragment
+        android:id="@+id/shopsFragment"
+        android:name="com.example.unidash.ShopsFragment"
+        android:label="Shops">
+
+        <action
+            android:id="@+id/action_shopsFragment_to_productsFragment"
+            app:destination="@id/productsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/productsFragment"
+        android:name="com.example.unidash.ProductsFragment"
+        android:label="Products">
+
+        <!-- When empty, all shops' products are shown. -->
+        <argument
+            android:name="sellerId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+
+        <argument
+            android:name="shopName"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/cartFragment"
+        android:name="com.example.unidash.CartFragment"
+        android:label="Cart" />
+
     <fragment
         android:id="@+id/buyerFragment"
         android:name="com.example.unidash.BuyerFragment"
@@ -88,6 +153,36 @@
             android:id="@+id/action_buyerFragment_to_editProfileFragment"
             app:destination="@id/editProfileFragment" />
     </fragment>
+
+    <!-- ===== Seller screens ===== -->
+
+    <fragment
+        android:id="@+id/sellerProductsFragment"
+        android:name="com.example.unidash.SellerProductsFragment"
+        android:label="My Products">
+
+        <action
+            android:id="@+id/action_sellerProductsFragment_to_addProductFragment"
+            app:destination="@id/addProductFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/addProductFragment"
+        android:name="com.example.unidash.AddProductFragment"
+        android:label="Add Product">
+
+        <!-- When set, the screen edits this product instead of adding one. -->
+        <argument
+            android:name="productId"
+            android:defaultValue="@null"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/sellerOrdersFragment"
+        android:name="com.example.unidash.SellerOrdersFragment"
+        android:label="Orders" />
 
     <fragment
         android:id="@+id/sellerFragment"

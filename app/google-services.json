@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "701618899101",
-    "project_id": "unidash-43bf4",
-    "storage_bucket": "unidash-43bf4.firebasestorage.app"
+    "project_number": "1094022320165",
+    "project_id": "unidash-b8738",
+    "storage_bucket": "unidash-b8738.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:701618899101:android:0927fdb63a06405b8cec74",
+        "mobilesdk_app_id": "1:1094022320165:android:90c871015b660973226fcc",
         "android_client_info": {
           "package_name": "com.example.unidash"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDjCEDMGkGrIBsN5-Ikxuvn25Ap_FaSh4M"
+          "current_key": "AIzaSyCzbgVX05LCFiTsnQrVSM6m6NkuLHBRD7w"
         }
       ],
       "services": {
