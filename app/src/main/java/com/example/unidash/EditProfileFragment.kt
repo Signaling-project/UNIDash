@@ -266,7 +266,7 @@ class EditProfileFragment : Fragment() {
             .updateChildren(updates)
             .addOnSuccessListener {
                 // Sellers: refresh the public shop card buyers see (no-op for buyers).
-                StoreRepository.syncShop(userId)
+                context?.let { StoreRepository.syncShop(userId, it) }
                 onSuccess()
             }
             .addOnFailureListener { error ->

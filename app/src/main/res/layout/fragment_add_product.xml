@@ -3,6 +3,7 @@
      The form scrolls; Save and Cancel stay pinned at the bottom so they are
      always visible, even on small screens or with the keyboard open. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -27,30 +28,28 @@
 
                 <TextView
                     android:id="@+id/formTitle"
+                    style="@style/TextAppearance.UNIDash.ScreenTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp"
-                    android:gravity="center"
-                    android:text="Add Product"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
+                    android:layout_marginBottom="14dp"
+                    android:text="Add Product" />
 
-                <ImageView
+                <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/productImageView"
-                    android:layout_width="150dp"
-                    android:layout_height="150dp"
-                    android:layout_gravity="center"
+                    android:layout_width="match_parent"
+                    android:layout_height="170dp"
                     android:contentDescription="Product photo"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/ic_image_placeholder" />
+                    android:src="@drawable/ic_image_placeholder"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.UNIDash.Thumbnail" />
 
                 <TextView
+                    style="@style/TextAppearance.UNIDash.Caption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:text="Images are compressed below 0.5 MB before upload."
-                    android:textSize="12sp" />
+                    android:text="Images are compressed below 0.5 MB before upload." />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -164,11 +163,11 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurfaceContainer"
+            android:background="@drawable/bg_checkout_bar"
             android:orientation="horizontal"
-            android:paddingStart="24dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="24dp"
+            android:paddingStart="20dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="20dp"
             android:paddingBottom="8dp">
 
             <Button

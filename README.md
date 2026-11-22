@@ -1,4 +1,4 @@
-# UNIDash — Milestone 3 (E-Commerce Engine)
+# UNIDash — Milestone 4 (Checkout & Real-Time VoIP)
 
 One Android app with two roles, **Buyer** and **Seller**, using Firebase (Authentication + Realtime Database) and AWS S3 for photos.
 
@@ -35,13 +35,17 @@ You can also create new accounts with **Create Account** (pick Buyer or Seller f
 - **My Products**: grid of the seller's products (photo, name, price, stock), with Edit and Delete.
 - **Add Product**: pick a photo from **Gallery** or take one with the **Camera**, enter name, description, price and quantity → **Save Product** (bottom of the screen). The photo is compressed below 0.5 MB and uploaded to S3; the product is saved in Firebase.
 - **Edit**: change name, price, quantity or photo → updates immediately for sellers and buyers.
-- **Orders**: incoming orders in real time, with Accept / Reject.
+- **Orders**: incoming orders in real time. Accept or Reject, then move each order through Preparing → Ready for Pickup or Delivering → Delivered. Rejecting returns the items to stock.
 
 **Buyer** — Continue as Buyer → log in
 - **Shops**: grid of shops with photos and names → tap a shop to see its products.
 - **Products**: Add to Cart, then **+ / −** to change quantity (limited to available stock).
-- **Cart**: unit price, subtotal per item, total, remove item, **Clear Cart**, **Place Order**. A cart holds products from one shop at a time.
-- After placing an order, log in as that shop's seller → **Orders** shows it.
+- **Cart**: choose **Pickup** or **Delivery**, see subtotal, delivery fee and total, then **Place Order**. A cart holds products from one shop at a time.
+- **Orders**: live status, progress timeline, delivery details and price breakdown.
+
+**Both roles**
+- Swipe left or right between the main tabs.
+- Tap the **phone icon** in the toolbar for VoIP calling. Use two real phones on the same Wi-Fi or hotspot, keep the call screen open on both, and enter the other phone's IP and port (default 5060).
 
 ## Project structure
 
@@ -50,10 +54,13 @@ You can also create new accounts with **Create Account** (pick Buyer or Seller f
 | `app/src/main/java/com/example/unidash/Models.kt` | Data models: Buyer, Seller, Product, OrderItem, Cart, Order |
 | `.../StoreRepository.kt` | Firebase paths and reads/writes (shops, products, carts, orders) |
 | `.../S3Storage.kt`, `S3ImageLoader.kt`, `ImageUtils.kt` | S3 upload/download and image compression (< 0.5 MB) |
-| `.../ShopsFragment.kt`, `ProductsFragment.kt`, `CartFragment.kt` | Buyer screens |
+| `.../ShopsFragment.kt`, `ProductsFragment.kt`, `CartFragment.kt`, `BuyerOrdersFragment.kt` | Buyer screens |
 | `.../SellerProductsFragment.kt`, `AddProductFragment.kt`, `SellerOrdersFragment.kt` | Seller screens |
-| `.../MainActivity.kt` | Role-based bottom navigation and role checks |
-| `database.rules.json` | Firebase Realtime Database security rules (published in the Firebase project) |
+| `.../MainActivity.kt`, `HomePagerFragment.kt` | Role-based bottom navigation, swipe tabs and role checks |
+| `.../Checkout.kt`, `OrderWorkflow.kt`, `DeliveryLocation.kt` | Checkout validation, order status rules, distance-based fee |
+| `.../NotificationHelper.kt`, `OrderNotificationWatcher.kt` | Order and stock notifications |
+| `.../VoipEngine.kt`, `VoipFragment.kt`, `VoipViewModel.kt` | SIP/RTP calling and the call screen |
+| `database.rules.json` | Firebase Realtime Database security rules. Publish this file after changing it (Firebase console → Realtime Database → Rules). |
 
 ## Troubleshooting
 

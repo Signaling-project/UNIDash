@@ -1,30 +1,63 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="32dp">
+    android:fillViewport="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Welcome to UniDash"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="32dp" />
-
-    <Button
-        android:id="@+id/buyerButton"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Continue as Buyer" />
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp">
 
-    <Button
-        android:id="@+id/sellerButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Continue as Seller"
-        android:layout_marginTop="16dp" />
+        <ImageView
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:background="@drawable/bg_icon_badge"
+            android:importantForAccessibility="no"
+            android:padding="22dp"
+            android:src="@drawable/ic_nav_shops"
+            app:tint="?attr/colorPrimary" />
 
-</LinearLayout>
+        <TextView
+            style="@style/TextAppearance.UNIDash.ScreenTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="Welcome to UniDash"
+            android:textSize="30sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="36dp"
+            android:gravity="center"
+            android:text="Order from local shops, or run your own."
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/buyerButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxWidth="420dp"
+            android:text="Continue as Buyer"
+            app:icon="@drawable/ic_nav_cart"
+            app:iconGravity="textStart" />
+
+        <Button
+            android:id="@+id/sellerButton"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:maxWidth="420dp"
+            android:text="Continue as Seller"
+            app:icon="@drawable/ic_nav_shops"
+            app:iconGravity="textStart" />
+    </LinearLayout>
+</ScrollView>

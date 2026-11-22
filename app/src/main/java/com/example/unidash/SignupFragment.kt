@@ -87,13 +87,18 @@ class SignupFragment : Fragment() {
 
                         val userId = user.uid
 
+                        // The password is never saved here; Firebase Authentication
+                        // stores it securely as a hash.
                         val userProfile = hashMapOf(
+                            "uid" to userId,
                             "name" to name,
                             "email" to email,
                             "address" to "",
                             "phone" to "",
+                            "photoUrl" to "",
                             "role" to selectedRole
                         )
+                        if (selectedRole == UserRole.SELLER) userProfile["shopName"] = ""
 
                         database.reference
                             .child("users")

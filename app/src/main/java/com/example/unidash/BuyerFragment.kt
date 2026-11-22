@@ -41,12 +41,9 @@ class BuyerFragment : Fragment() {
         auth = FirebaseAuth.getInstance()
         database = FirebaseDatabase.getInstance()
 
-        val user = auth.currentUser
-
-        if (user == null) {
-            findNavController().navigate(R.id.roleSelectionFragment)
-            return
-        }
+        // MainActivity sends signed-out users back to role selection. This page may be
+        // created off-screen by the swipe pager, so it must not navigate by itself.
+        val user = auth.currentUser ?: return
 
         val userId = user.uid
 
@@ -57,6 +54,12 @@ class BuyerFragment : Fragment() {
 
                 val role = snapshot.child("role")
                     .getValue(String::class.java)
+
+                // An empty read proves nothing, so it must never end the user's session.
+                if (role == null) {
+                    showMessage("Could not load your profile. Please try again.")
+                    return@addOnSuccessListener
+                }
 
                 if (role != "buyer") {
                     auth.signOut()
@@ -81,10 +84,12 @@ class BuyerFragment : Fragment() {
                 binding.profileEmail.text = user.email ?: ""
 
                 binding.profileAddress.text =
-                    snapshot.child("address").getValue(String::class.java) ?: ""
+                    snapshot.child("address").getValue(String::class.java)
+                        .orEmpty().ifBlank { "Not added yet" }
 
                 binding.profilePhone.text =
-                    snapshot.child("phone").getValue(String::class.java) ?: ""
+                    snapshot.child("phone").getValue(String::class.java)
+                        .orEmpty().ifBlank { "Not added yet" }
             }
             .addOnFailureListener { error ->
                 if (_binding == null) return@addOnFailureListener

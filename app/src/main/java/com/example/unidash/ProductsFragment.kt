@@ -5,12 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.unidash.databinding.FragmentItemListBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 
 /**
@@ -24,6 +24,7 @@ class ProductsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private lateinit var adapter: ProductAdapter
+    private lateinit var listUi: ListScreenUi
 
     private var sellerId: String? = null
     private var buyerId: String = ""
@@ -51,11 +52,13 @@ class ProductsFragment : Fragment() {
         sellerId = arguments?.getString("sellerId")?.takeIf { it.isNotBlank() }
         val shopName = arguments?.getString("shopName")
 
-        binding.listTitle.text = shopName ?: "All Products"
+        binding.listTitle.text = shopName?.let(ShopPhotos::prettyName) ?: "All Products"
         if (sellerId == null) {
             binding.listSubtitle.text = "Products from every shop"
             binding.listSubtitle.isVisible = true
         }
+        listUi = ListScreenUi(binding, this)
+        listUi.enableSearch("Search products", ::render)
 
         adapter = ProductAdapter(viewLifecycleOwner.lifecycleScope, ::onQuantityChange)
         binding.recyclerView.layoutManager =
@@ -94,8 +97,32 @@ class ProductsFragment : Fragment() {
         val loaded = products ?: return
 
         // Unavailable, out-of-stock and deleted products are not shown to buyers.
-        val rows = loaded
+        val available = loaded
             .filter { it.isPurchasable && (sellerId == null || it.sellerId == sellerId) }
+
+        // All Products filters by shop; a single shop filters by its categories.
+        fun filterValue(product: Product): String =
+            if (sellerId == null) {
+                ShopPhotos.prettyName(shopNames[product.sellerId].orEmpty())
+            } else {
+                product.category.trim()
+            }
+
+        listUi.setFilters(
+            available.map(::filterValue).filter { it.isNotBlank() }.distinct().sorted(),
+            ::render
+        )
+
+        val rows = available
+            .filter { product ->
+                (listUi.selectedFilter == ListScreenUi.FILTER_ALL ||
+                        filterValue(product) == listUi.selectedFilter) &&
+                        listUi.matchesQuery(
+                            product.productName,
+                            product.category,
+                            shopNames[product.sellerId].orEmpty()
+                        )
+            }
             .sortedBy { it.productName.lowercase() }
             .map { product ->
                 ProductRow(
@@ -107,7 +134,14 @@ class ProductsFragment : Fragment() {
             }
 
         adapter.submitList(rows)
-        showState(if (rows.isEmpty()) "No products are available right now." else null)
+        if (rows.isNotEmpty()) listUi.animateFirstContent()
+        showState(
+            when {
+                available.isEmpty() -> "No products are available right now."
+                rows.isEmpty() -> "No products match your search."
+                else -> null
+            }
+        )
     }
 
     private fun onQuantityChange(row: ProductRow, requested: Int) {
@@ -126,7 +160,7 @@ class ProductsFragment : Fragment() {
                 cart.sellerId != product.sellerId
 
         if (cartHasOtherShop) {
-            AlertDialog.Builder(requireContext())
+            MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Start a new cart?")
                 .setMessage(
                     "Your cart has items from ${cart.sellerName.ifBlank { "another shop" }}. " +
@@ -162,6 +196,7 @@ class ProductsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        (parentFragment as? HomePagerFragment)?.setSwipeEnabled(true)
         super.onDestroyView()
         _binding = null
     }

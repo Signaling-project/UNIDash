@@ -26,7 +26,14 @@
         ".validate": "newData.hasChildren(['productId', 'sellerId', 'productName', 'price', 'quantity']) && newData.child('productId').val() === $productId",
         "productName": { ".validate": "newData.isString() && newData.val().length > 0" },
         "price": { ".validate": "newData.isNumber() && newData.val() > 0" },
-        "quantity": { ".validate": "newData.isNumber() && newData.val() >= 0" }
+        "quantity": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'buyer' && data.isNumber() && data.parent().child('availability').val() !== false && newData.parent().child('lastOrderId').isString() && !root.child('orders').child(newData.parent().child('lastOrderId').val()).exists() && newData.parent().parent().parent().child('orders').child(newData.parent().child('lastOrderId').val()).child('buyerId').val() === auth.uid && newData.parent().parent().parent().child('orders').child(newData.parent().child('lastOrderId').val()).child('sellerId').val() === data.parent().child('sellerId').val() && newData.parent().parent().parent().child('orders').child(newData.parent().child('lastOrderId').val()).child('stockLines').child($productId).isNumber() && newData.val() === data.val() - newData.parent().parent().parent().child('orders').child(newData.parent().child('lastOrderId').val()).child('stockLines').child($productId).val()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+        },
+        "lastOrderId": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'buyer' && newData.isString() && data.parent().exists() && newData.parent().child('quantity').val() !== data.parent().child('quantity').val() && !root.child('orders').child(newData.val()).exists() && newData.parent().parent().parent().child('orders').child(newData.val()).child('buyerId').val() === auth.uid && newData.parent().parent().parent().child('orders').child(newData.val()).child('stockLines').child($productId).isNumber()",
+          ".validate": "newData.isString()"
+        }
       }
     },
 
@@ -42,11 +49,33 @@
       ".read": "auth != null && ((query.orderByChild === 'sellerId' && query.equalTo === auth.uid) || (query.orderByChild === 'buyerId' && query.equalTo === auth.uid))",
       "$orderId": {
         ".read": "auth != null && (data.child('buyerId').val() === auth.uid || data.child('sellerId').val() === auth.uid)",
-        ".write": "auth != null && ((!data.exists() && newData.child('buyerId').val() === auth.uid && root.child('users').child(auth.uid).child('role').val() === 'buyer') || (data.exists() && newData.exists() && data.child('sellerId').val() === auth.uid))",
-        ".validate": "newData.hasChildren(['orderId', 'buyerId', 'sellerId', 'items', 'totalPrice', 'orderDate', 'orderStatus']) && newData.child('orderId').val() === $orderId && newData.child('totalPrice').val() > 0",
+        ".write": "auth != null && !data.exists() && newData.child('buyerId').val() === auth.uid && root.child('users').child(auth.uid).child('role').val() === 'buyer'",
+        ".validate": "newData.hasChildren(['orderId', 'buyerId', 'sellerId', 'items', 'totalPrice', 'orderDate', 'orderStatus']) && newData.child('orderId').val() === $orderId && newData.child('totalPrice').val() > 0 && (data.exists() || (newData.hasChild('stockLines') && newData.child('orderStatus').val() === 'Waiting for Seller Approval'))",
         "buyerId": { ".validate": "!data.exists() || data.val() === newData.val()" },
         "sellerId": { ".validate": "!data.exists() || data.val() === newData.val()" },
-        "orderStatus": { ".validate": "newData.isString()" }
+        "orderStatus": {
+          ".write": "auth != null && data.exists() && newData.exists() && data.parent().child('sellerId').val() === auth.uid",
+          ".validate": "newData.isString() && ((!data.exists() && newData.val() === 'Waiting for Seller Approval') || (data.val() === 'Waiting for Seller Approval' && (newData.val() === 'Preparing' || newData.val() === 'Rejected')) || (data.val() === 'Preparing' && ((newData.parent().child('deliveryOption').val() === 'Delivery' && newData.val() === 'Delivering') || (newData.parent().child('deliveryOption').val() !== 'Delivery' && newData.val() === 'Ready for Pickup'))) || ((data.val() === 'Ready for Pickup' || data.val() === 'Delivering' || data.val() === 'Ready for Pickup / Delivering') && newData.val() === 'Delivered'))"
+        },
+        "statusUpdatedAt": {
+          ".write": "auth != null && data.parent().exists() && data.parent().child('sellerId').val() === auth.uid",
+          ".validate": "newData.isNumber()"
+        },
+        "statusTimes": {
+          "$status": {
+            ".write": "auth != null && data.parent().parent().exists() && data.parent().parent().child('sellerId').val() === auth.uid",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "stockRestored": {
+          ".write": "auth != null && data.parent().exists() && data.parent().child('sellerId').val() === auth.uid",
+          ".validate": "newData.isBoolean() && (data.exists() ? (newData.val() === true && data.parent().child('orderStatus').val() === 'Rejected') : newData.val() === false)"
+        },
+        "stockLines": {
+          "$productId": {
+            ".validate": "!data.exists() && newData.isNumber() && newData.val() > 0 && newData.val() % 1 === 0 && root.child('products').child($productId).child('sellerId').val() === newData.parent().parent().child('sellerId').val() && newData.parent().parent().parent().parent().child('products').child($productId).child('lastOrderId').val() === $orderId && newData.parent().parent().parent().parent().child('products').child($productId).child('quantity').val() === root.child('products').child($productId).child('quantity').val() - newData.val()"
+          }
+        }
       }
     }
   }

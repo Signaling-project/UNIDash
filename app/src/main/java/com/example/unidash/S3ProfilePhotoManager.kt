@@ -1,5 +1,7 @@
 package com.example.unidash
 
+import aws.sdk.kotlin.services.s3.model.NoSuchKey
+
 /**
  * Profile photo uploads and downloads (Milestone 2).
  * Uses the shared S3Storage client; the object key format is unchanged,
@@ -32,10 +34,14 @@ object S3ProfilePhotoManager {
 
     /**
      * Downloads a profile photo from S3.
-     * Returns null if the response has no body.
+     * Returns null if the user has not uploaded a photo yet, which is not an error.
      */
     suspend fun downloadProfilePhoto(uid: String): ByteArray? {
         require(uid.isNotBlank()) { "User ID is missing." }
-        return S3Storage.download(photoKey(uid))
+        return try {
+            S3Storage.download(photoKey(uid))
+        } catch (missing: NoSuchKey) {
+            null
+        }
     }
 }

@@ -80,6 +80,11 @@ android {
         viewBinding = true
         buildConfig = true
     }
+
+    // Lets UiSmokeTest inflate the app's real layouts and themes.
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
@@ -89,9 +94,11 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
+    implementation(libs.androidx.viewpager2) // Swipe navigation between main tabs.
     implementation(libs.material)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric) // Opens real screens in tests, without a device.
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 

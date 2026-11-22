@@ -3,5 +3,6 @@
     <item android:id="@+id/shopsFragment" android:icon="@drawable/ic_nav_shops" android:title="Shops" />
     <item android:id="@+id/productsFragment" android:icon="@drawable/ic_nav_products" android:title="Products" />
     <item android:id="@+id/cartFragment" android:icon="@drawable/ic_nav_cart" android:title="Cart" />
+    <item android:id="@+id/buyerOrdersFragment" android:icon="@drawable/ic_nav_orders" android:title="Orders" />
     <item android:id="@+id/buyerFragment" android:icon="@drawable/ic_nav_profile" android:title="Profile" />
 </menu>

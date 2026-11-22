@@ -5,13 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.unidash.databinding.FragmentItemListBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 
 /** Seller home: a live grid of the signed-in seller's own products. */
@@ -21,6 +21,9 @@ class SellerProductsFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var sellerId: String = ""
+    private var products: List<Product>? = null
+    private lateinit var listUi: ListScreenUi
+    private lateinit var adapter: SellerProductAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -38,12 +41,15 @@ class SellerProductsFragment : Fragment() {
 
         // Keep this seller's public shop card (shops/{uid}) up to date for buyers.
         if (savedInstanceState == null) {
-            StoreRepository.syncShop(sellerId)
+            StoreRepository.syncShop(sellerId, requireContext())
         }
 
         binding.listTitle.text = "My Products"
 
-        val adapter = SellerProductAdapter(
+        listUi = ListScreenUi(binding, this)
+        listUi.enableSearch("Search your products", ::render)
+
+        adapter = SellerProductAdapter(
             scope = viewLifecycleOwner.lifecycleScope,
             onEdit = ::openEditor,
             onDelete = ::confirmDelete
@@ -56,16 +62,47 @@ class SellerProductsFragment : Fragment() {
             viewLifecycleOwner,
             onError = { showState("Could not load products: ${it.message}") }
         ) { snapshot ->
-            val products = snapshot.children
+            products = snapshot.children
                 .mapNotNull { it.getValue(Product::class.java) }
                 .filter { it.sellerId == sellerId }
                 .sortedByDescending { it.timestamp }
-
-            adapter.submitList(products)
-            showState(
-                if (products.isEmpty()) "You have no products yet.\nUse the Add Product tab to create one." else null
-            )
+            render()
         }
+    }
+
+    private fun isLowStock(product: Product) =
+        product.quantity in 1..LOW_STOCK_BADGE_LIMIT
+
+    private fun matchesFilter(product: Product): Boolean = when (listUi.selectedFilter) {
+        FILTER_LOW -> isLowStock(product)
+        FILTER_OUT -> product.quantity <= 0
+        FILTER_HIDDEN -> !product.availability
+        else -> true
+    }
+
+    private fun render() {
+        if (_binding == null) return
+        val all = products ?: return
+
+        listUi.showStats(
+            ListStat(all.size.toString(), "Products"),
+            ListStat(all.count(::isLowStock).toString(), "Low stock"),
+            ListStat(all.count { it.quantity <= 0 }.toString(), "Sold out")
+        )
+        listUi.setFilters(listOf(FILTER_LOW, FILTER_OUT, FILTER_HIDDEN), ::render)
+
+        val visible = all.filter {
+            matchesFilter(it) && listUi.matchesQuery(it.productName, it.category)
+        }
+        adapter.submitList(visible)
+        if (visible.isNotEmpty()) listUi.animateFirstContent()
+        showState(
+            when {
+                all.isEmpty() -> "You have no products yet.\nUse the Add Product tab to create one."
+                visible.isEmpty() -> "No products match this view."
+                else -> null
+            }
+        )
     }
 
     private fun openEditor(product: Product) {
@@ -83,7 +120,7 @@ class SellerProductsFragment : Fragment() {
             return
         }
 
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Delete product?")
             .setMessage(
                 "\"${product.productName}\" will be removed from your shop and buyers will no longer see it. " +
@@ -110,7 +147,14 @@ class SellerProductsFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        (parentFragment as? HomePagerFragment)?.setSwipeEnabled(true)
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        const val FILTER_LOW = "Low stock"
+        const val FILTER_OUT = "Sold out"
+        const val FILTER_HIDDEN = "Hidden"
     }
 }

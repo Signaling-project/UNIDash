@@ -9,7 +9,10 @@ plugins {
 // breaks Gradle ("Cannot snapshot ... not a regular file"). When the project
 // is inside OneDrive, keep build output on the local disk instead.
 if (rootDir.absolutePath.contains("OneDrive", ignoreCase = true)) {
-    val localBuildRoot = File(System.getProperty("java.io.tmpdir"), "UNIDash-build")
+    // The folder name includes a hash of the project path, so two copies of this
+    // project (for example ms3 and ms4) can never overwrite each other's APK.
+    val projectKey = Integer.toHexString(rootDir.absolutePath.lowercase().hashCode())
+    val localBuildRoot = File(System.getProperty("java.io.tmpdir"), "UNIDash-build-$projectKey")
     allprojects {
         layout.buildDirectory.set(File(localBuildRoot, name))
     }

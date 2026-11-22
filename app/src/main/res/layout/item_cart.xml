@@ -3,88 +3,84 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="6dp"
-    app:cardCornerRadius="12dp">
+    android:layout_marginStart="6dp"
+    android:layout_marginTop="5dp"
+    android:layout_marginEnd="6dp"
+    android:layout_marginBottom="5dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:padding="12dp">
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/itemImage"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
             android:contentDescription="Product photo"
             android:scaleType="centerCrop"
-            android:src="@drawable/ic_image_placeholder" />
+            android:src="@drawable/ic_image_placeholder"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.UNIDash.Thumbnail" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/itemName"
+                style="@style/TextAppearance.UNIDash.ItemTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="2"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:maxLines="2" />
 
             <TextView
                 android:id="@+id/itemUnitPrice"
+                style="@style/TextAppearance.UNIDash.Caption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="13sp" />
+                android:layout_marginTop="2dp" />
 
             <TextView
                 android:id="@+id/itemSubtotal"
+                style="@style/TextAppearance.UNIDash.Price"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="2dp"
+                android:textSize="14sp" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/decreaseButton"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    style="@style/Widget.UNIDash.Button.Stepper"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:contentDescription="Decrease quantity"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:padding="0dp"
-                    android:text="-" />
+                    android:text="−" />
 
                 <TextView
                     android:id="@+id/quantityText"
-                    android:layout_width="48dp"
+                    style="@style/TextAppearance.UNIDash.SectionTitle"
+                    android:layout_width="44dp"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:gravity="center" />
 
                 <Button
                     android:id="@+id/increaseButton"
-                    style="?attr/materialButtonOutlinedStyle"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    style="@style/Widget.UNIDash.Button.Stepper"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:contentDescription="Increase quantity"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:padding="0dp"
                     android:text="+" />
             </LinearLayout>
         </LinearLayout>
@@ -95,6 +91,7 @@
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Remove from cart"
-            android:src="@drawable/ic_delete" />
+            android:src="@drawable/ic_delete"
+            app:tint="?attr/colorError" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

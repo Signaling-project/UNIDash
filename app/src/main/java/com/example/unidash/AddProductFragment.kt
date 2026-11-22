@@ -246,7 +246,11 @@ class AddProductFragment : Fragment() {
                     timestamp = existing?.timestamp?.takeIf { it > 0 } ?: System.currentTimeMillis()
                 )
 
-                StoreRepository.saveProduct(product).awaitResult()
+                if (existing == null) {
+                    StoreRepository.saveProduct(product).awaitResult()
+                } else {
+                    StoreRepository.updateProduct(product, existing.quantity)
+                }
 
                 toast(if (existing == null) "Product added." else "Product updated.")
                 selectedImageBytes = null
@@ -262,7 +266,7 @@ class AddProductFragment : Fragment() {
     private fun close() {
         if (!isAdded) return
         val nav = findNavController()
-        if (!nav.popBackStack(R.id.sellerProductsFragment, false)) {
+        if (!nav.popBackStack(R.id.sellerHomeFragment, false)) {
             nav.navigate(R.id.action_global_sellerHome)
         }
     }
